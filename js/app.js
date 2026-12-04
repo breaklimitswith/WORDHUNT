@@ -24,6 +24,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   const currentWordDisplay = document.getElementById("currentWordDisplay");
   const gameFeedback = document.getElementById("gameFeedback");
   const foundWordsList = document.getElementById("foundWordsList");
+  const targetWordsList = document.getElementById("targetWordsList");
+  const endSummaryCard = document.getElementById("endSummaryCard");
+  const summaryFoundCount = document.getElementById("summaryFoundCount");
+  const summaryMissedCount = document.getElementById("summaryMissedCount");
+  const summaryScoreRatio = document.getElementById("summaryScoreRatio");
+  const missedWordsList = document.getElementById("missedWordsList");
+  const revealMissedBtn = document.getElementById("revealMissedBtn");
+  const summaryNewGameBtn = document.getElementById("summaryNewGameBtn");
   const gameTimer = document.getElementById("gameTimer");
   const submitWordBtn = document.getElementById("submitWordBtn");
   const clearWordBtn = document.getElementById("clearWordBtn");
@@ -124,6 +132,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     currentWordEl: currentWordDisplay,
     feedbackEl: gameFeedback,
     foundListEl: foundWordsList,
+    targetListEl: targetWordsList,
+    summaryCardEl: endSummaryCard,
+    summaryFoundCountEl: summaryFoundCount,
+    summaryMissedCountEl: summaryMissedCount,
+    summaryScoreRatioEl: summaryScoreRatio,
+    missedListEl: missedWordsList,
+    revealBtnEl: revealMissedBtn,
     timerEl: gameTimer,
     onStatsChange: updateAllStatsUI,
     onWordFound: (word, _points, activeScore) => {
@@ -263,6 +278,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   newGameBtn?.addEventListener("click", () => {
     game.startNewGame();
+  });
+
+  summaryNewGameBtn?.addEventListener("click", () => {
+    game.startNewGame();
+  });
+
+  revealMissedBtn?.addEventListener("click", () => {
+    game.revealMissedWords();
   });
 
   // Word Solver button

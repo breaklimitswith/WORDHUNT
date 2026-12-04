@@ -7,7 +7,9 @@ import {
 } from "./board.js";
 import { solveBoard } from "./solver.js";
 
-const DEFAULT_DURATION_SECONDS = 120;
+const DEFAULT_DURATION_SECONDS = 300;
+const TARGET_WORD_BONUS = 3;
+const TRICKY_LETTERS_REGEX = /[QZXJK]/;
 
 /**
  * Manages Play Game state, mouse/touch tile selection, timer, and word submission.
@@ -30,6 +32,13 @@ export class WordHuntGame {
     this.currentWordEl = config.currentWordEl;
     this.feedbackEl = config.feedbackEl;
     this.foundListEl = config.foundListEl;
+    this.targetListEl = config.targetListEl;
+    this.summaryCardEl = config.summaryCardEl;
+    this.summaryFoundCountEl = config.summaryFoundCountEl;
+    this.summaryMissedCountEl = config.summaryMissedCountEl;
+    this.summaryScoreRatioEl = config.summaryScoreRatioEl;
+    this.missedListEl = config.missedListEl;
+    this.revealBtnEl = config.revealBtnEl;
     this.timerEl = config.timerEl;
     this.onStatsChange = config.onStatsChange;
     this.onWordFound = config.onWordFound;
@@ -39,9 +48,12 @@ export class WordHuntGame {
     this.board = generateRandomBoard();
     this.selectedPath = [];
     this.foundWords = new Map(); // word -> score
+    this.solvedWords = []; // [{ word, length, score, path }]
+    this.targetWords = new Set();
     this.score = 0;
     this.totalPossibleWords = 0;
     this.maxPossibleScore = 0;
+    this.lockedMissedWord = null;
 
     this.timeLeft = DEFAULT_DURATION_SECONDS;
     this.timerId = null;
@@ -64,10 +76,16 @@ export class WordHuntGame {
     this.score = 0;
     this.timeLeft = DEFAULT_DURATION_SECONDS;
     this.isGameOver = false;
+    this.lockedMissedWord = null;
+
+    if (this.summaryCardEl) this.summaryCardEl.hidden = true;
+    if (this.revealBtnEl) this.revealBtnEl.classList.remove("btn-pulse");
 
     this._recalculateBoardTotals();
     renderBoardGrid(this.gridEl, this.board, { interactive: true });
+    this._clearPathHighlight();
     this._syncSelectionUI();
+    this._renderTargetWords();
     this._renderFoundWords();
     this._setFeedback("Select adjacent letters to form a word.", "neutral");
     this._updateTimerUI();
@@ -83,18 +101,39 @@ export class WordHuntGame {
    */
   refreshDictionaryStats() {
     this._recalculateBoardTotals();
+    this._renderTargetWords();
     this._emitStats();
   }
 
   _recalculateBoardTotals() {
     if (!this.dictionary || !this.dictionary.loaded) {
+      this.solvedWords = [];
+      this.targetWords.clear();
       this.totalPossibleWords = 0;
       this.maxPossibleScore = 0;
       return;
     }
     const solved = solveBoard(this.board, this.dictionary);
+    this.solvedWords = solved.words;
     this.totalPossibleWords = solved.totalWords;
     this.maxPossibleScore = solved.maxScore;
+    this._selectTargetWords();
+  }
+
+  _selectTargetWords() {
+    this.targetWords.clear();
+    if (this.solvedWords.length === 0) return;
+
+    // Prioritize longer words and words with tricky letters (Q, Z, X, J, K)
+    const ranked = [...this.solvedWords].sort((a, b) => {
+      const aTricky = TRICKY_LETTERS_REGEX.test(a.word) ? 1 : 0;
+      const bTricky = TRICKY_LETTERS_REGEX.test(b.word) ? 1 : 0;
+      if (bTricky !== aTricky) return bTricky - aTricky;
+      if (b.length !== a.length) return b.length - a.length;
+      return a.word.localeCompare(b.word);
+    });
+
+    ranked.slice(0, 6).forEach((item) => this.targetWords.add(item.word));
   }
 
   startTimer() {
@@ -108,7 +147,9 @@ export class WordHuntGame {
         this.isGameOver = true;
         this.stopTimer();
         this.clearSelection();
-        this._setFeedback("Time's up! Click NEW GAME to play again.", "info");
+        this._setFeedback("Time's up! Click 'Solve / Reveal Missed' or 'New Game'.", "info");
+        if (this.revealBtnEl) this.revealBtnEl.classList.add("btn-pulse");
+        this.revealMissedWords();
         if (typeof this.onRoundComplete === "function") {
           this.onRoundComplete(this.score);
         }
@@ -296,19 +337,179 @@ export class WordHuntGame {
       return { status: "invalid" };
     }
 
-    const points = scoreWord(word);
+    const basePoints = scoreWord(word);
+    const isTarget = this.targetWords.has(word);
+    const bonus = isTarget ? TARGET_WORD_BONUS : 0;
+    const points = basePoints + bonus;
+
     this.foundWords.set(word, points);
     this.score += points;
 
-    this._setFeedback(`Nice! "${word}" (+${points} pts)`, "valid");
+    this._setFeedback(
+      isTarget
+        ? `Target Word! "${word}" (+${basePoints} pts +${bonus} bonus!)`
+        : `Nice! "${word}" (+${points} pts)`,
+      "valid"
+    );
     this.clearSelection();
+    this._renderTargetWords();
     this._renderFoundWords();
     this._emitStats();
     if (typeof this.onWordFound === "function") {
       this.onWordFound(word, points, this.score);
     }
 
-    return { status: "valid", word, points };
+    return { status: "valid", word, points, isTarget };
+  }
+
+  /**
+   * Ends the round if still active, runs the solver on the current board,
+   * and displays the end-of-round summary with interactive missed word paths.
+   */
+  revealMissedWords() {
+    if (!this.dictionary || !this.dictionary.loaded) return;
+
+    if (!this.isGameOver) {
+      this.isGameOver = true;
+      this.stopTimer();
+      this.clearSelection();
+      if (typeof this.onRoundComplete === "function") {
+        this.onRoundComplete(this.score);
+      }
+    }
+
+    if (this.revealBtnEl) this.revealBtnEl.classList.remove("btn-pulse");
+
+    const solved = solveBoard(this.board, this.dictionary);
+    this.solvedWords = solved.words;
+    this.totalPossibleWords = solved.totalWords;
+    this.maxPossibleScore = solved.maxScore;
+
+    const missed = solved.words.filter((item) => !this.foundWords.has(item.word));
+
+    if (this.summaryFoundCountEl) {
+      this.summaryFoundCountEl.textContent = String(this.foundWords.size);
+    }
+    if (this.summaryMissedCountEl) {
+      this.summaryMissedCountEl.textContent = String(missed.length);
+    }
+    if (this.summaryScoreRatioEl) {
+      this.summaryScoreRatioEl.textContent = `${this.score} / ${this.maxPossibleScore}`;
+    }
+
+    if (this.missedListEl) {
+      this.missedListEl.innerHTML = "";
+      if (missed.length === 0) {
+        const allFoundMsg = document.createElement("p");
+        allFoundMsg.className = "empty-words-msg";
+        allFoundMsg.textContent = "Incredible! You found every valid word on this board!";
+        this.missedListEl.appendChild(allFoundMsg);
+      } else {
+        missed.forEach((item) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "missed-word-chip";
+
+          const wordSpan = document.createElement("span");
+          wordSpan.textContent = item.word;
+
+          const ptsSpan = document.createElement("span");
+          ptsSpan.className = "missed-word-pts";
+          ptsSpan.textContent = `${item.score}p`;
+
+          chip.append(wordSpan, ptsSpan);
+
+          chip.addEventListener("mouseenter", () => {
+            if (!this.lockedMissedWord) {
+              this._highlightPath(item.path);
+            }
+          });
+          chip.addEventListener("mouseleave", () => {
+            if (!this.lockedMissedWord) {
+              this._clearPathHighlight();
+            }
+          });
+          chip.addEventListener("click", () => {
+            const isSame = this.lockedMissedWord === item.word;
+            this.missedListEl.querySelectorAll(".missed-word-chip").forEach((c) => {
+              c.classList.remove("is-active");
+            });
+            if (isSame) {
+              this.lockedMissedWord = null;
+              this._clearPathHighlight();
+            } else {
+              this.lockedMissedWord = item.word;
+              chip.classList.add("is-active");
+              this._highlightPath(item.path);
+            }
+          });
+
+          this.missedListEl.appendChild(chip);
+        });
+      }
+    }
+
+    if (this.summaryCardEl) {
+      this.summaryCardEl.hidden = false;
+    }
+
+    this._setFeedback(
+      `Round complete! Found ${this.foundWords.size} of ${this.totalPossibleWords} words.`,
+      "info"
+    );
+  }
+
+  _highlightPath(path) {
+    this._clearPathHighlight();
+    if (!this.gridEl || !Array.isArray(path)) return;
+    const tiles = this.gridEl.querySelectorAll(".grid-tile");
+    path.forEach((cell, idx) => {
+      tiles.forEach((tile) => {
+        if (Number(tile.dataset.row) === cell.row && Number(tile.dataset.col) === cell.col) {
+          tile.classList.add("is-path-highlight");
+          tile.dataset.pathStep = String(idx + 1);
+        }
+      });
+    });
+  }
+
+  _clearPathHighlight() {
+    if (!this.gridEl) return;
+    this.gridEl.querySelectorAll(".grid-tile").forEach((tile) => {
+      tile.classList.remove("is-path-highlight");
+      delete tile.dataset.pathStep;
+    });
+  }
+
+  _renderTargetWords() {
+    if (!this.targetListEl) return;
+    this.targetListEl.innerHTML = "";
+
+    if (this.targetWords.size === 0) {
+      const msg = document.createElement("p");
+      msg.className = "empty-words-msg";
+      msg.textContent = "Generating challenge words...";
+      this.targetListEl.appendChild(msg);
+      return;
+    }
+
+    this.targetWords.forEach((word) => {
+      const isFound = this.foundWords.has(word);
+      const isTricky = TRICKY_LETTERS_REGEX.test(word);
+
+      const chip = document.createElement("div");
+      chip.className = `target-chip${isTricky ? " is-tricky" : ""}${isFound ? " is-found" : ""}`;
+
+      const wordSpan = document.createElement("span");
+      wordSpan.textContent = isFound ? `✓ ${word}` : word;
+
+      const ptsSpan = document.createElement("span");
+      ptsSpan.className = "target-chip-pts";
+      ptsSpan.textContent = `${scoreWord(word)}+${TARGET_WORD_BONUS}`;
+
+      chip.append(wordSpan, ptsSpan);
+      this.targetListEl.appendChild(chip);
+    });
   }
 
   _renderFoundWords() {

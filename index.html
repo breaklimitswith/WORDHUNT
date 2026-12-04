@@ -299,7 +299,10 @@
           </button>
           <h2 class="section-banner-title">PLAY GAME</h2>
           <div class="topbar-right">
-            <div class="timer-pill" id="gameTimer" aria-live="polite">02:00</div>
+            <div class="timer-pill" id="gameTimer" aria-live="polite">05:00</div>
+            <button type="button" id="revealMissedBtn" class="arcade-btn btn-sm btn-secondary">
+              <span class="btn-label-sm">SOLVE / REVEAL MISSED</span>
+            </button>
             <button type="button" id="newGameBtn" class="arcade-btn btn-sm">
               <span class="btn-label-sm">NEW GAME</span>
             </button>
@@ -351,12 +354,56 @@
             </div>
           </div>
 
-          <!-- Found Words List -->
-          <aside class="cream-card found-card">
-            <div class="card-banner-inline banner-pink">
-              <h3>FOUND WORDS</h3>
-            </div>
-            <div id="foundWordsList" class="found-words-list"></div>
+          <!-- Play Sidebar: Target Words, Found Words & End-of-Round Summary -->
+          <aside class="play-sidebar">
+            <!-- Target / Challenge Words -->
+            <section class="cream-card target-card" aria-label="Target Words">
+              <div class="card-banner-row">
+                <div class="card-banner-inline banner-cyan">
+                  <h3>TARGET WORDS</h3>
+                </div>
+                <span class="target-bonus-tag">+3 BONUS EACH</span>
+              </div>
+              <div id="targetWordsList" class="target-words-list"></div>
+            </section>
+
+            <!-- Found Words List -->
+            <section class="cream-card found-card" aria-label="Found Words">
+              <div class="card-banner-inline banner-pink">
+                <h3>FOUND WORDS</h3>
+              </div>
+              <div id="foundWordsList" class="found-words-list"></div>
+            </section>
+
+            <!-- End-of-Round Summary (shown on 00:00 or Solve/Reveal) -->
+            <section id="endSummaryCard" class="cream-card summary-card" hidden aria-label="End of Round Summary">
+              <div class="card-banner-row">
+                <div class="card-banner-inline banner-pink">
+                  <h3>ROUND SUMMARY</h3>
+                </div>
+                <button type="button" id="summaryNewGameBtn" class="arcade-btn btn-sm">
+                  <span class="btn-label-sm">NEW GAME</span>
+                </button>
+              </div>
+
+              <div class="summary-score-strip">
+                <div class="summary-stat-box">
+                  <span>FOUND</span>
+                  <strong id="summaryFoundCount">0</strong>
+                </div>
+                <div class="summary-stat-box">
+                  <span>MISSED</span>
+                  <strong id="summaryMissedCount">0</strong>
+                </div>
+                <div class="summary-stat-box">
+                  <span>SCORE / MAX</span>
+                  <strong id="summaryScoreRatio">0 / 0</strong>
+                </div>
+              </div>
+
+              <p class="missed-hint">Hover or click any missed word to see its path on the 4 × 4 board:</p>
+              <div id="missedWordsList" class="missed-words-list"></div>
+            </section>
           </aside>
         </div>
       </div>

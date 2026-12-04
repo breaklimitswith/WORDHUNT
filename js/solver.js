@@ -18,7 +18,7 @@ export function solveBoard(board, dictionary) {
   const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
   const foundMap = new Map();
 
-  const dfs = (r, c, currentWord) => {
+  const dfs = (r, c, currentWord, currentPath) => {
     const nextWord = currentWord + board[r][c];
 
     // Prune branches that cannot form any dictionary word
@@ -27,6 +27,7 @@ export function solveBoard(board, dictionary) {
     }
 
     visited[r][c] = true;
+    currentPath.push({ row: r, col: c });
 
     if (nextWord.length >= 3 && dictionary.isValidWord(nextWord)) {
       if (!foundMap.has(nextWord)) {
@@ -34,6 +35,7 @@ export function solveBoard(board, dictionary) {
           word: nextWord,
           length: nextWord.length,
           score: scoreWord(nextWord),
+          path: currentPath.map((cell) => ({ ...cell })),
         });
       }
     }
@@ -42,17 +44,18 @@ export function solveBoard(board, dictionary) {
       const nr = r + dr;
       const nc = c + dc;
       if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc]) {
-        dfs(nr, nc, nextWord);
+        dfs(nr, nc, nextWord, currentPath);
       }
     }
 
     // Backtrack
+    currentPath.pop();
     visited[r][c] = false;
   };
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      dfs(r, c, "");
+      dfs(r, c, "", []);
     }
   }
 
