@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORD HUNT — Arcade Word Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Dictionary Status Banner (shown only on error) -->
+    <div id="dictErrorBanner" class="dict-error-banner" hidden role="alert"></div>
+
+    <!-- ===================================================================
+         SCREEN 1: UNIFIED FULL-SCREEN HOME PAGE (Single Arcade Canvas)
+         =================================================================== -->
+    <main id="view-home" class="game-panel home-screen">
+      <div class="panel-bg" aria-hidden="true">
+        <span class="geo-poly poly-blue-md"></span>
+        <span class="geo-poly poly-magenta-left"></span>
+        <span class="geo-poly poly-orange-mid"></span>
+        <span class="geo-poly poly-orange-right"></span>
+        <span class="geo-poly poly-blue-bottom"></span>
+        <span class="geo-line line-diag-1"></span>
+        <span class="geo-line line-diag-2"></span>
+      </div>
+
+      <div class="home-inner">
+        <!-- Upper Area: Branding + Quick Play -->
+        <div class="home-top">
+          <header class="home-hero" aria-label="Word Hunt Introduction">
+            <div class="title-block">
+              <h1 class="game-title" aria-label="WORD HUNT">
+                <span class="title-line title-top">WORD</span>
+                <span class="title-line title-bottom">HUNT</span>
+              </h1>
+              <p class="game-tagline">FIND WORDS. BEAT THE BOARD.</p>
+            </div>
+
+            <div class="hero-actions" aria-label="Quick Start">
+              <button type="button" id="homePlayBtn" class="arcade-btn btn-play" data-nav="play">
+                <span class="btn-label">PLAY</span>
+              </button>
+              <button type="button" id="homeSolverBtn" class="arcade-btn btn-solver" data-nav="solver">
+                <span class="btn-label">SOLVER</span>
+              </button>
+            </div>
+          </header>
+
+          <section class="home-quick-play" aria-label="Quick Play">
+            <h2 class="section-banner-title">QUICK PLAY</h2>
+
+            <div class="mode-list" role="list">
+              <!-- Card 1: PLAY GAME -->
+              <article class="mode-card is-selected" role="listitem" data-mode="play" data-nav="play">
+                <div class="mode-icon icon-orange" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6.5 6h11a4.5 4.5 0 0 1 4.44 5.24l-.75 4.5A3.5 3.5 0 0 1 17.74 19a3.2 3.2 0 0 1-2.56-1.28L13.8 16h-3.6l-1.38 1.72A3.2 3.2 0 0 1 6.26 19a3.5 3.5 0 0 1-3.45-3.26l-.75-4.5A4.5 4.5 0 0 1 6.5 6Zm1 3v2h-2v1.5h2v2H9v-2h2V11H9V9H7.5Zm8.75 1a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm2.5 2.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z" />
+                  </svg>
+                </div>
+                <div class="mode-info">
+                  <div class="mode-header-row">
+                    <h3 class="mode-name">PLAY GAME</h3>
+                    <div class="mode-stars" aria-hidden="true">★★★★★</div>
+                  </div>
+                  <p class="mode-desc">Find words and earn points.</p>
+                </div>
+                <div class="mode-meta" aria-hidden="true">
+                  <span class="meta-chip chip-green">4×4</span>
+                </div>
+                <button type="button" class="circle-play-btn" aria-label="Open Play Game" data-nav="play">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </button>
+              </article>
+
+              <!-- Card 2: WORD SOLVER -->
+              <article class="mode-card" role="listitem" data-mode="solver" data-nav="solver">
+                <div class="mode-icon icon-blue" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <line x1="20" y1="20" x2="15.2" y2="15.2" />
+                    <path d="M8.5 10.5h4M10.5 8.5v4" />
+                  </svg>
+                </div>
+                <div class="mode-info">
+                  <div class="mode-header-row">
+                    <h3 class="mode-name">WORD SOLVER</h3>
+                    <div class="mode-stars" aria-hidden="true">★★★★★</div>
+                  </div>
+                  <p class="mode-desc">Discover all possible words.</p>
+                </div>
+                <div class="mode-meta" aria-hidden="true">
+                  <span class="meta-chip chip-amber">ALL</span>
+                </div>
+                <button type="button" class="circle-play-btn" aria-label="Open Word Solver" data-nav="solver">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </button>
+              </article>
+
+              <!-- Card 3: BOARD GENERATOR -->
+              <article class="mode-card" role="listitem" data-mode="generator" data-nav="generator">
+                <div class="mode-icon icon-purple" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 3 21 3 21 8" />
+                    <line x1="4" y1="20" x2="21" y2="3" />
+                    <polyline points="21 16 21 21 16 21" />
+                    <line x1="15" y1="15" x2="21" y2="21" />
+                    <line x1="4" y1="4" x2="9" y2="9" />
+                  </svg>
+                </div>
+                <div class="mode-info">
+                  <div class="mode-header-row">
+                    <h3 class="mode-name">BOARD GENERATOR</h3>
+                    <div class="mode-stars" aria-hidden="true">★★★★★</div>
+                  </div>
+                  <p class="mode-desc">Generate playable boards.</p>
+                </div>
+                <div class="mode-meta" aria-hidden="true">
+                  <span class="meta-chip chip-blue">NEW</span>
+                </div>
+                <button type="button" class="circle-play-btn" aria-label="Open Board Generator" data-nav="generator">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </button>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <!-- Clean Bottom Bar Navigation to Rules & Stats -->
+        <footer class="home-footer-bar">
+          <button type="button" id="openRulesStatsBtn" class="arcade-btn btn-sm btn-secondary rules-stats-btn" data-nav="rules-stats">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 3h12v3a6 6 0 0 1-4.5 5.81V15h2.5a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h2.5v-3.19A6 6 0 0 1 6 6V3Zm-3 2h2v3a3 3 0 0 1-2-2.83V5Zm16 0h2v.17A3 3 0 0 1 19 8V5Z" />
+            </svg>
+            <span class="btn-label-sm">RULES &amp; STATS</span>
+          </button>
+        </footer>
+      </div>
+    </main>
+
+    <!-- ===================================================================
+         SCREEN 1B: RULES & STATS SECONDARY VIEW (How To Play & Game Stats)
+         =================================================================== -->
+    <section id="view-rules-stats" class="game-panel screen-panel" hidden aria-label="Rules and Statistics">
+      <div class="panel-bg" aria-hidden="true">
+        <span class="geo-poly poly-blue-sm"></span>
+        <span class="geo-poly poly-blue-top-r"></span>
+        <span class="geo-poly poly-magenta-mid-r"></span>
+        <span class="geo-poly poly-orange-right"></span>
+        <span class="geo-poly poly-blue-bottom-r"></span>
+        <span class="geo-line line-diag-1"></span>
+        <span class="geo-line line-diag-2"></span>
+      </div>
+
+      <div class="screen-inner">
+        <header class="screen-topbar">
+          <button type="button" class="arcade-btn btn-sm btn-back" data-nav="home">
+            <span class="btn-label-sm">← BACK TO HOME</span>
+          </button>
+          <h2 class="section-banner-title">RULES &amp; STATISTICS</h2>
+          <button type="button" class="arcade-btn btn-sm" data-nav="play">
+            <span class="btn-label-sm">PLAY NOW</span>
+          </button>
+        </header>
+
+        <div class="rules-stats-grid">
+          <section class="cream-modal" id="homeHowToSection" aria-label="How To Play">
+            <div class="modal-banner banner-pink">
+              <h2>HOW TO PLAY</h2>
+            </div>
+            <div class="modal-body">
+              <ul class="howto-list">
+                <li class="howto-item">
+                  <span class="step-badge step-1">1</span>
+                  <div>
+                    <strong>Connect Letters</strong>
+                    <p>Link adjacent tiles horizontally, vertically, or diagonally.</p>
+                  </div>
+                </li>
+                <li class="howto-item">
+                  <span class="step-badge step-2">2</span>
+                  <div>
+                    <strong>Valid Words</strong>
+                    <p>Words must be 3+ letters long without reusing the same tile in one word.</p>
+                  </div>
+                </li>
+                <li class="howto-item">
+                  <span class="step-badge step-3">3</span>
+                  <div>
+                    <strong>Scoring</strong>
+                    <p>Longer words earn more points (3 letters = 3 pts, 4 = 4 pts, 5 = 5 pts, etc.).</p>
+                  </div>
+                </li>
+                <li class="howto-item">
+                  <span class="step-badge step-4">4</span>
+                  <div>
+                    <strong>Beat the Timer</strong>
+                    <p>Find as many words as you can before time runs out.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cream-modal" id="homeStatsSection" aria-label="Game Statistics">
+            <div class="modal-banner banner-cyan">
+              <h2>GAME STATISTICS</h2>
+            </div>
+            <div class="modal-body">
+              <div class="stats-rows">
+                <div class="stat-pill-row">
+                  <div class="stat-row-icon icon-green" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <span class="stat-row-label">WORDS FOUND</span>
+                  <span class="stat-row-value" data-persist-stat="totalWordsFound">0</span>
+                </div>
+
+                <div class="stat-pill-row">
+                  <div class="stat-row-icon icon-orange" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                  </div>
+                  <span class="stat-row-label">CURRENT SCORE</span>
+                  <span class="stat-row-value" data-persist-stat="currentScore">0</span>
+                </div>
+
+                <div class="stat-pill-row">
+                  <div class="stat-row-icon icon-orange" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 3h12v3a6 6 0 0 1-4.5 5.81V15h2.5a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1h2.5v-3.19A6 6 0 0 1 6 6V3Z" />
+                    </svg>
+                  </div>
+                  <span class="stat-row-label">HIGH SCORE</span>
+                  <span class="stat-row-value" data-persist-stat="highScore">0</span>
+                </div>
+
+                <div class="stat-pill-row">
+                  <div class="stat-row-icon icon-blue" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                  </div>
+                  <span class="stat-row-label">GAMES PLAYED</span>
+                  <span class="stat-row-value" data-persist-stat="gamesPlayed">0</span>
+                </div>
+
+                <div class="stat-pill-row">
+                  <div class="stat-row-icon icon-purple" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 7V4h16v3" />
+                      <path d="M9 20h6" />
+                      <path d="M12 4v16" />
+                    </svg>
+                  </div>
+                  <span class="stat-row-label">LONGEST WORD</span>
+                  <span class="stat-row-value" data-persist-stat="longestWord">—</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: PLAY GAME SCREEN
+         =================================================================== -->
+    <section id="view-play" class="game-panel screen-panel" hidden aria-label="Play Game">
+      <div class="panel-bg" aria-hidden="true">
+        <span class="geo-poly poly-blue-sm"></span>
+        <span class="geo-poly poly-blue-md"></span>
+        <span class="geo-poly poly-magenta-left"></span>
+        <span class="geo-poly poly-orange-mid"></span>
+        <span class="geo-poly poly-blue-bottom"></span>
+        <span class="geo-line line-diag-1"></span>
+      </div>
+
+      <div class="screen-inner">
+        <header class="screen-topbar">
+          <button type="button" class="arcade-btn btn-sm btn-back" data-nav="home">
+            <span class="btn-label-sm">← BACK TO HOME</span>
+          </button>
+          <h2 class="section-banner-title">PLAY GAME</h2>
+          <div class="topbar-right">
+            <div class="timer-pill" id="gameTimer" aria-live="polite">02:00</div>
+            <button type="button" id="newGameBtn" class="arcade-btn btn-sm">
+              <span class="btn-label-sm">NEW GAME</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Live Mini Stats Strip -->
+        <div class="mini-stats-bar">
+          <div class="mini-stat">
+            <span class="mini-stat-label">WORDS</span>
+            <span class="mini-stat-val" data-stat="wordsFound">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">SCORE</span>
+            <span class="mini-stat-val" data-stat="currentScore">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">POSSIBLE</span>
+            <span class="mini-stat-val" data-stat="totalPossibleWords">0</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">MAX SCORE</span>
+            <span class="mini-stat-val" data-stat="maxPossibleScore">0</span>
+          </div>
+        </div>
+
+        <div class="play-workspace">
+          <!-- Interactive 4x4 Board -->
+          <div class="cream-card board-container">
+            <div id="playGrid" class="board-grid" role="grid" aria-label="4 by 4 Word Hunt board"></div>
+
+            <div class="word-bar">
+              <div class="selected-word-box" aria-live="polite">
+                <span class="selected-label">WORD:</span>
+                <span id="currentWordDisplay" class="selected-value">—</span>
+              </div>
+              <div class="word-bar-actions">
+                <button type="button" id="clearWordBtn" class="arcade-btn btn-sm btn-secondary">
+                  <span class="btn-label-sm">CLEAR</span>
+                </button>
+                <button type="button" id="submitWordBtn" class="arcade-btn btn-sm">
+                  <span class="btn-label-sm">SUBMIT</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="gameFeedback" class="feedback-banner feedback-neutral" aria-live="polite">
+              Select adjacent letters to form a word.
+            </div>
+          </div>
+
+          <!-- Found Words List -->
+          <aside class="cream-card found-card">
+            <div class="card-banner-inline banner-pink">
+              <h3>FOUND WORDS</h3>
+            </div>
+            <div id="foundWordsList" class="found-words-list"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: WORD SOLVER SCREEN
+         =================================================================== -->
+    <section id="view-solver" class="game-panel screen-panel" hidden aria-label="Word Solver">
+      <div class="panel-bg" aria-hidden="true">
+        <span class="geo-poly poly-blue-top-r"></span>
+        <span class="geo-poly poly-magenta-mid-r"></span>
+        <span class="geo-poly poly-orange-top-r"></span>
+        <span class="geo-poly poly-blue-bottom-r"></span>
+        <span class="geo-line line-diag-2"></span>
+      </div>
+
+      <div class="screen-inner">
+        <header class="screen-topbar">
+          <button type="button" class="arcade-btn btn-sm btn-back" data-nav="home">
+            <span class="btn-label-sm">← BACK TO HOME</span>
+          </button>
+          <h2 class="section-banner-title">WORD SOLVER</h2>
+          <button type="button" id="findAllWordsBtn" class="arcade-btn btn-sm">
+            <span class="btn-label-sm">FIND ALL WORDS</span>
+          </button>
+        </header>
+
+        <div class="solver-workspace">
+          <div class="cream-card solver-board-card">
+            <div class="card-banner-inline banner-cyan">
+              <h3>CURRENT BOARD</h3>
+            </div>
+            <div id="solverGrid" class="board-grid board-grid-compact" aria-label="Current board for solver"></div>
+            <div class="solver-summary">
+              <div class="summary-pill">
+                <span>WORDS FOUND</span>
+                <strong id="solverTotalWords">0</strong>
+              </div>
+              <div class="summary-pill">
+                <span>MAX SCORE</span>
+                <strong id="solverMaxScore">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="cream-card solver-results-card">
+            <div class="card-banner-inline banner-pink">
+              <h3>DISCOVERED WORDS</h3>
+            </div>
+            <div id="solverResultsList" class="solver-results-list">
+              <p class="empty-words-msg">Click "FIND ALL WORDS" to run the solver on this board.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 4: BOARD GENERATOR SCREEN
+         =================================================================== -->
+    <section id="view-generator" class="game-panel screen-panel" hidden aria-label="Board Generator">
+      <div class="panel-bg" aria-hidden="true">
+        <span class="geo-poly poly-blue-sm"></span>
+        <span class="geo-poly poly-orange-mid"></span>
+        <span class="geo-poly poly-magenta-left"></span>
+        <span class="geo-poly poly-blue-bottom-r"></span>
+        <span class="geo-line line-diag-1"></span>
+      </div>
+
+      <div class="screen-inner">
+        <header class="screen-topbar">
+          <button type="button" class="arcade-btn btn-sm btn-back" data-nav="home">
+            <span class="btn-label-sm">← BACK TO HOME</span>
+          </button>
+          <h2 class="section-banner-title">BOARD GENERATOR</h2>
+          <button type="button" id="playGeneratedBtn" class="arcade-btn btn-sm">
+            <span class="btn-label-sm">PLAY THIS BOARD</span>
+          </button>
+        </header>
+
+        <div class="generator-workspace">
+          <div class="cream-card generator-controls-card">
+            <div class="card-banner-inline banner-pink">
+              <h3>GENERATOR SETTINGS</h3>
+            </div>
+
+            <div class="gen-form-row">
+              <label for="minWordsInput" class="gen-label">MINIMUM VALID WORDS:</label>
+              <input
+                id="minWordsInput"
+                type="number"
+                class="gen-input"
+                min="1"
+                max="150"
+                value="12"
+              />
+            </div>
+
+            <div class="gen-actions">
+              <button type="button" id="generateBoardBtn" class="arcade-btn btn-sm">
+                <span class="btn-label-sm">GENERATE NEW BOARD</span>
+              </button>
+              <button type="button" id="validateBoardBtn" class="arcade-btn btn-sm btn-secondary">
+                <span class="btn-label-sm">VALIDATE BOARD</span>
+              </button>
+            </div>
+
+            <div class="gen-metrics">
+              <div class="stat-pill-row">
+                <span class="stat-row-label">ATTEMPTS</span>
+                <span id="genAttemptsVal" class="stat-row-value">0</span>
+              </div>
+              <div class="stat-pill-row">
+                <span class="stat-row-label">VALID WORDS DISCOVERED</span>
+                <span id="genWordsVal" class="stat-row-value">0</span>
+              </div>
+              <div class="stat-pill-row">
+                <span class="stat-row-label">MAX POSSIBLE SCORE</span>
+                <span id="genMaxScoreVal" class="stat-row-value">0</span>
+              </div>
+            </div>
+
+            <div id="genStatusBanner" class="feedback-banner feedback-neutral" aria-live="polite">
+              Generate or validate a 4 × 4 board using the solver.
+            </div>
+          </div>
+
+          <div class="cream-card generator-board-card">
+            <div class="card-banner-inline banner-cyan">
+              <h3>GENERATED BOARD</h3>
+            </div>
+            <div id="generatorGrid" class="board-grid board-grid-compact" aria-label="Generated 4 by 4 board"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================
+       HOW TO PLAY MODAL
+       =================================================================== -->
+  <div id="howtoModal" class="arcade-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="howtoModalTitle">
+    <div class="cream-modal modal-dialog">
+      <div class="modal-banner banner-pink">
+        <h2 id="howtoModalTitle">HOW TO PLAY</h2>
+      </div>
+      <button type="button" id="closeHowToBtn" class="modal-close-x" aria-label="Close How To Play">✕</button>
+      <div class="modal-body">
+        <ul class="howto-list">
+          <li class="howto-item">
+            <span class="step-badge step-1">1</span>
+            <div>
+              <strong>Select Adjacent Letters</strong>
+              <p>Click, tap, or drag across neighbouring tiles (horizontal, vertical, or diagonal).</p>
+            </div>
+          </li>
+          <li class="howto-item">
+            <span class="step-badge step-2">2</span>
+            <div>
+              <strong>No Tile Reuse</strong>
+              <p>Each tile may only be used once per word. Submit words of 3 or more letters.</p>
+            </div>
+          </li>
+          <li class="howto-item">
+            <span class="step-badge step-3">3</span>
+            <div>
+              <strong>Scoring &amp; Modes</strong>
+              <p>Every letter in a valid word earns 1 point (3 letters = 3 pts, 4 = 4 pts, etc.). Try Word Solver or Board Generator anytime!</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
